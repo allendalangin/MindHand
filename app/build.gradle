@@ -1,0 +1,82 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    // Matches your new package name exactly
+    namespace 'com.example.mindhand'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.mindhand"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        externalNativeBuild {
+            cmake {
+                // Ensure C++17 is active for PyTorch compatibility
+                cppFlags "-std=c++17", "-fexceptions", "-frtti"
+                arguments "-DANDROID_STL=c++_shared"
+                // Match the most common high-performance architecture
+                abiFilters "arm64-v8a"
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path file("src/main/cpp/CMakeLists.txt")
+            version "3.22.1"
+        }
+    }
+
+    buildFeatures {
+        compose true
+        // Required for linking native libraries like fbjni/pytorch
+        prefab true
+    }
+
+    composeOptions {
+        // Match this with Kotlin 1.9.0 in your project-level build.gradle
+        kotlinCompilerExtensionVersion = "1.5.1"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    packagingOptions {
+        // CRITICAL: Prevents "Duplicate File" errors during APK generation
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libpytorch_jni_lite.so'
+        pickFirst '**/libfbjni.so'
+    }
+}
+
+dependencies {
+    // PyTorch Lite
+    implementation('org.pytorch:pytorch_android_lite:2.1.0') {
+        exclude group: 'com.facebook.fbjni', module: 'fbjni-java-only'
+    }
+    implementation 'org.pytorch:pytorch_android_torchvision_lite:2.1.0'
+
+    // UI & Navigation
+    implementation "io.coil-kt:coil-compose:2.5.0"
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.activity:activity-compose:1.8.1'
+
+    // Compose BOM ensures all UI components share the same version
+    implementation platform('androidx.compose:compose-bom:2023.10.01')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+}

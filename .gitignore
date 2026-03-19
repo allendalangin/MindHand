@@ -1,0 +1,32 @@
+# --- Machine Learning & Native Binaries ---
+# PyTorch/TensorFlow Models
+*.ptl
+*.pt
+*.bin
+*.tflite
+
+# Native Libraries (NDK)
+# This ignores all compiled C++ libraries across all architectures
+*.so
+/app/src/main/jniLibs/
+
+# --- Project Specifics ---
+*.iml
+.gradle
+/local.properties
+/.idea/
+
+# Android Build Outputs
+/build
+/app/build
+/captures
+*.apk
+*.aar
+
+# NDK Build folders
+.externalNativeBuild
+.cxx
+
+# OS & IDE junk
+.DS_Store
+Thumbs.db
